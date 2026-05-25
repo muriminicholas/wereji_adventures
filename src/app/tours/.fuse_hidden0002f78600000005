@@ -1,0 +1,278 @@
+'use client'
+
+import { useState, useMemo } from 'react'
+import Link from 'next/link'
+import { TourCard } from '@/components/TourCard'
+import { TOURS, CATEGORIES, DIFFICULTIES, SORT_OPTIONS } from './data'
+import { SlidersHorizontal, X, ChevronDown } from 'lucide-react'
+
+export default function ToursPage() {
+  const [activeCategory, setActiveCategory] = useState('All')
+  const [activeDifficulty, setActiveDifficulty] = useState('All')
+  const [priceRange, setPriceRange] = useState(5000)
+  const [sortBy, setSortBy] = useState('featured')
+  const [showFilters, setShowFilters] = useState(false)
+
+  const filtered = useMemo(() => {
+    let result = [...TOURS]
+
+    if (activeCategory !== 'All') {
+      result = result.filter(t => t.type === activeCategory)
+    }
+    if (activeDifficulty !== 'All') {
+      result = result.filter(t => t.difficulty === activeDifficulty)
+    }
+    result = result.filter(t => t.price <= priceRange)
+
+    switch (sortBy) {
+      case 'price-asc':  result.sort((a, b) => a.price - b.price); break
+      case 'price-desc': result.sort((a, b) => b.price - a.price); break
+      case 'rating':     result.sort((a, b) => b.rating - a.rating); break
+      case 'duration-asc':
+        result.sort((a, b) => parseInt(a.duration) - parseInt(b.duration)); break
+    }
+
+    return result
+  }, [activeCategory, activeDifficulty, priceRange, sortBy])
+
+  const activeFilterCount = [
+    activeCategory !== 'All',
+    activeDifficulty !== 'All',
+    priceRange < 5000,
+  ].filter(Boolean).length
+
+  function clearFilters() {
+    setActiveCategory('All')
+    setActiveDifficulty('All')
+    setPriceRange(5000)
+    setSortBy('featured')
+  }
+
+  return (
+    <div className="min-h-screen bg-earth-deep">
+
+      {/* Nav */}
+      <nav className="flex items-center justify-between px-8 py-5 border-b border-white/10">
+        <Link href="/" className="font-display text-xl text-sand">
+          Wereji<span className="font-sans font-light text-earth-light ml-1">Adventures</span>
+        </Link>
+        <div className="hidden md:flex items-center gap-8">
+          <Link href="/tours" className="text-sand font-sans text-sm border-b border-earth-light pb-0.5">Tours</Link>
+          <Link href="/about" className="text-sand/60 hover:text-sand font-sans text-sm transition-colors">About</Link>
+          <Link href="/journal" className="text-sand/60 hover:text-sand font-sans text-sm transition-colors">Journal</Link>
+        </div>
+        <Link
+          href="/book"
+          className="bg-clay hover:bg-clay-dark text-sand font-sans font-medium text-sm px-5 py-2.5 rounded-full transition-colors duration-200"
+        >
+          Book Now
+        </Link>
+      </nav>
+
+      {/* Page Hero */}
+      <div className="relative px-8 pt-16 pb-12 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-earth-forest/30 to-transparent pointer-events-none" />
+        <div className="relative max-w-6xl mx-auto">
+          <p className="text-earth-light font-sans text-xs uppercase tracking-widest mb-3">
+            East Africa · Kenya · Tanzania
+          </p>
+          <h1 className="font-display text-5xl md:text-6xl text-sand mb-4">
+            All Adventures
+          </h1>
+          <p className="text-sand/60 font-sans text-base max-w-xl leading-relaxed">
+            {TOURS.length} curated expeditions across East Africa. Every tour is led by expert local guides with deep knowledge of the terrain, wildlife, and culture.
+          </p>
+        </div>
+      </div>
+
+      {/* Filter bar */}
+      <div className="sticky top-0 z-30 bg-earth-deep/95 backdrop-blur-sm border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-8 py-4 flex items-center gap-4 flex-wrap">
+
+          {/* Category tabs */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {CATEGORIES.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`font-sans text-sm px-4 py-2 rounded-full border transition-all duration-200 ${
+                  activeCategory === cat
+                    ? 'bg-earth-light text-earth-deep border-earth-light font-medium'
+                    : 'bg-transparent text-sand/60 border-white/15 hover:text-sand hover:border-white/30'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className="ml-auto flex items-center gap-3">
+            {/* Sort */}
+            <div className="relative">
+              <select
+                value={sortBy}
+                onChange={e => setSortBy(e.target.value)}
+                className="appearance-none bg-white/5 border border-white/10 rounded-xl pl-4 pr-9 py-2 text-sand font-sans text-sm outline-none focus:border-earth-light transition-all cursor-pointer"
+              >
+                {SORT_OPTIONS.map(opt => (
+                  <option key={opt.value} value={opt.value} className="bg-earth-forest">
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-sand/40 pointer-events-none" />
+            </div>
+
+            {/* Filter toggle */}
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className={`flex items-center gap-2 font-sans text-sm px-4 py-2 rounded-xl border transition-all duration-200 ${
+                showFilters || activeFilterCount > 0
+                  ? 'bg-earth-light/15 border-earth-light/40 text-earth-light'
+                  : 'border-white/10 text-sand/60 hover:text-sand hover:border-white/25'
+              }`}
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              Filters
+              {activeFilterCount > 0 && (
+                <span className="bg-clay text-sand text-xs w-5 h-5 rounded-full flex items-center justify-center font-medium">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Expanded filter panel */}
+        {showFilters && (
+          <div className="border-t border-white/10 bg-earth-forest/20">
+            <div className="max-w-6xl mx-auto px-8 py-5 grid grid-cols-1 md:grid-cols-3 gap-6">
+
+              {/* Difficulty */}
+              <div>
+                <p className="text-earth-light font-sans text-xs uppercase tracking-wider mb-3">Difficulty</p>
+                <div className="flex flex-wrap gap-2">
+                  {DIFFICULTIES.map(d => (
+                    <button
+                      key={d}
+                      onClick={() => setActiveDifficulty(d)}
+                      className={`font-sans text-xs px-3 py-1.5 rounded-full border transition-all duration-200 ${
+                        activeDifficulty === d
+                          ? 'bg-clay border-clay text-sand'
+                          : 'border-white/15 text-sand/60 hover:text-sand hover:border-white/30'
+                      }`}
+                    >
+                      {d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Price range */}
+              <div>
+                <p className="text-earth-light font-sans text-xs uppercase tracking-wider mb-3">
+                  Max Price — <span className="text-sand">${priceRange.toLocaleString()}</span>
+                </p>
+                <input
+                  type="range"
+                  min={500}
+                  max={5000}
+                  step={100}
+                  value={priceRange}
+                  onChange={e => setPriceRange(Number(e.target.value))}
+                  className="w-full accent-earth-light"
+                />
+                <div className="flex justify-between text-xs text-sand/40 font-sans mt-1">
+                  <span>$500</span>
+                  <span>$5,000+</span>
+                </div>
+              </div>
+
+              {/* Clear */}
+              <div className="flex items-end">
+                {activeFilterCount > 0 && (
+                  <button
+                    onClick={clearFilters}
+                    className="flex items-center gap-2 text-sand/50 hover:text-sand font-sans text-sm transition-colors duration-200"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    Clear all filters
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Tours grid */}
+      <div className="max-w-6xl mx-auto px-8 py-10">
+
+        {/* Results count */}
+        <div className="flex items-center justify-between mb-6">
+          <p className="text-sand/50 font-sans text-sm">
+            {filtered.length} {filtered.length === 1 ? 'tour' : 'tours'} found
+            {activeCategory !== 'All' && ` in ${activeCategory}`}
+          </p>
+          {activeFilterCount > 0 && (
+            <button
+              onClick={clearFilters}
+              className="text-earth-light font-sans text-sm hover:text-sand transition-colors duration-200 flex items-center gap-1.5"
+            >
+              <X className="w-3.5 h-3.5" />
+              Clear filters
+            </button>
+          )}
+        </div>
+
+        {/* Grid */}
+        {filtered.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filtered.map(tour => (
+              <Link key={tour.id} href={`/tours/${tour.slug}`} className="block">
+                <TourCard
+                  type={tour.type}
+                  category={tour.category}
+                  name={tour.name}
+                  duration={tour.duration}
+                  rating={tour.rating}
+                  reviews={tour.reviews}
+                  price={tour.price}
+                  gradient={tour.gradient}
+                />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-24">
+            <p className="text-4xl mb-4">🔍</p>
+            <h3 className="font-display text-2xl text-sand mb-2">No tours match your filters</h3>
+            <p className="text-sand/50 font-sans text-sm mb-6">Try adjusting your filters or browse all adventures.</p>
+            <button
+              onClick={clearFilters}
+              className="bg-clay hover:bg-clay-dark text-sand font-sans font-medium text-sm px-6 py-3 rounded-full transition-colors duration-200"
+            >
+              View all tours
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom CTA */}
+      <div className="border-t border-white/10 bg-earth-forest/15 px-8 py-16 text-center">
+        <p className="text-earth-light font-sans text-xs uppercase tracking-widest mb-3">Can&apos;t find what you&apos;re looking for?</p>
+        <h2 className="font-display text-3xl text-sand mb-4">We build custom expeditions</h2>
+        <p className="text-sand/60 font-sans text-base max-w-md mx-auto mb-8 leading-relaxed">
+          Tell us your dream adventure and we&apos;ll craft a bespoke itinerary around your dates, budget, and interests.
+        </p>
+        <Link
+          href="/book"
+          className="inline-block bg-clay hover:bg-clay-dark text-sand font-sans font-medium px-8 py-3.5 rounded-full transition-colors duration-200"
+        >
+          Plan a Custom Tour
+        </Link>
+      </div>
+
+    </div>
+  )
+}

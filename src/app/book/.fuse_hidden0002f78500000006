@@ -1,0 +1,531 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { BookingInquiry } from '@/components/BookingInquiry'
+
+const TOURS = [
+  { id: 'maasai-mara', name: 'Maasai Mara Migration Safari', price: 2400, duration: '7 days' },
+  { id: 'kilimanjaro', name: 'Kilimanjaro Summit Climb', price: 3100, duration: '9 days' },
+  { id: 'zanzibar', name: 'Zanzibar Island Escape', price: 1650, duration: '5 days' },
+  { id: 'amboseli', name: 'Amboseli Elephant Safari', price: 1900, duration: '4 days' },
+  { id: 'samburu', name: 'Samburu Cultural Expedition', price: 2200, duration: '6 days' },
+  { id: 'custom', name: 'Custom / Private Tour', price: 0, duration: 'Flexible' },
+]
+
+const STEPS = ['Tour Details', 'Personal Info', 'Review & Confirm']
+
+const TRUST_BADGES = [
+  { icon: '🔒', label: 'Secure booking', sub: 'SSL encrypted payment' },
+  { icon: '📞', label: '24/7 support', sub: '+254 700 000 000' },
+  { icon: '🔄', label: 'Free cancellation', sub: 'Up to 14 days before' },
+  { icon: '🛡', label: 'Travel insurance', sub: 'Available on request' },
+  { icon: '⭐', label: '500+ reviews', sub: 'Rated 4.9 / 5.0' },
+]
+
+export default function BookPage() {
+  const [step, setStep] = useState(0)
+  const [submitted, setSubmitted] = useState(false)
+
+  const [form, setForm] = useState({
+    tourId: '',
+    startDate: '',
+    groupSize: '2',
+    requirements: '',
+    firstName: '',
+    lastName: '',
+    email: '',
+    phone: '',
+    nationality: '',
+    emergencyName: '',
+    emergencyPhone: '',
+    paymentType: 'deposit',
+    agreed: false,
+  })
+
+  const selectedTour = TOURS.find(t => t.id === form.tourId)
+  const groupCount = parseInt(form.groupSize) || 1
+  const total = selectedTour ? selectedTour.price * groupCount : 0
+  const deposit = Math.round(total * 0.3)
+
+  function update(field: string, value: string | boolean) {
+    setForm(prev => ({ ...prev, [field]: value }))
+  }
+
+  function nextStep() {
+    if (step < 2) setStep(step + 1)
+    else setSubmitted(true)
+  }
+
+  function prevStep() {
+    if (step > 0) setStep(step - 1)
+  }
+
+  const canProceed = () => {
+    if (step === 0) return form.tourId && form.startDate && form.groupSize
+    if (step === 1) return form.firstName && form.lastName && form.email && form.phone
+    if (step === 2) return form.agreed
+    return false
+  }
+
+  if (submitted) {
+    return (
+      <div className="min-h-screen bg-earth-deep flex items-center justify-center px-6">
+        <div className="text-center max-w-lg">
+          <div className="text-6xl mb-6">🎉</div>
+          <h1 className="font-display text-4xl text-sand mb-4">
+            You&apos;re booked in!
+          </h1>
+          <p className="text-sand/70 text-base leading-relaxed mb-8">
+            Thank you, {form.firstName}. We&apos;ve received your booking request for the{' '}
+            <span className="text-earth-light">{selectedTour?.name}</span>. Our team will
+            reach out within 24 hours to confirm your itinerary and payment details.
+          </p>
+          <div className="bg-card border-subtle rounded-2xl p-6 mb-8 text-left">
+            <div className="grid grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-sand/50 uppercase tracking-wider text-xs mb-1">Tour</p>
+                <p className="text-sand font-medium">{selectedTour?.name}</p>
+              </div>
+              <div>
+                <p className="text-sand/50 uppercase tracking-wider text-xs mb-1">Date</p>
+                <p className="text-sand font-medium">{form.startDate}</p>
+              </div>
+              <div>
+                <p className="text-sand/50 uppercase tracking-wider text-xs mb-1">Group</p>
+                <p className="text-sand font-medium">{form.groupSize} people</p>
+              </div>
+              <div>
+                <p className="text-sand/50 uppercase tracking-wider text-xs mb-1">Contact</p>
+                <p className="text-sand font-medium">{form.email}</p>
+              </div>
+            </div>
+          </div>
+          <Link
+            href="/"
+            className="inline-block bg-clay hover:bg-clay-dark text-sand font-sans font-medium px-8 py-3 rounded-full transition-colors duration-200"
+          >
+            Back to Home
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-earth-deep">
+
+      {/* Nav */}
+      <nav className="flex items-center justify-between px-8 py-5 border-b border-white/10">
+        <Link href="/" className="font-display text-xl text-sand">
+          Wereji<span className="font-sans font-light text-earth-light ml-1">Adventures</span>
+        </Link>
+        <span className="text-sand/50 text-sm font-sans">Secure Booking</span>
+      </nav>
+
+      {/* Page header */}
+      <div className="px-8 pt-12 pb-8 max-w-6xl mx-auto">
+        <p className="text-earth-light font-sans text-xs uppercase tracking-widest mb-3">
+          Plan your expedition
+        </p>
+        <h1 className="font-display text-4xl md:text-5xl text-sand">
+          Book Your Adventure
+        </h1>
+      </div>
+
+      {/* Main layout */}
+      <div className="max-w-6xl mx-auto px-8 pb-20 grid grid-cols-1 lg:grid-cols-3 gap-10">
+
+        {/* Left — form */}
+        <div className="lg:col-span-2">
+
+          {/* Step indicator */}
+          <div className="flex items-center gap-0 mb-10">
+            {STEPS.map((label, i) => (
+              <div key={i} className="flex items-center">
+                <button
+                  onClick={() => i < step && setStep(i)}
+                  className={`flex items-center gap-2 text-sm font-sans font-medium transition-colors duration-200 ${
+                    i === step
+                      ? 'text-sand'
+                      : i < step
+                      ? 'text-earth-light cursor-pointer'
+                      : 'text-sand/30 cursor-default'
+                  }`}
+                >
+                  <span className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium border transition-all duration-200 ${
+                    i === step
+                      ? 'bg-clay border-clay text-sand'
+                      : i < step
+                      ? 'bg-earth-light border-earth-light text-earth-deep'
+                      : 'bg-transparent border-white/20 text-sand/30'
+                  }`}>
+                    {i < step ? '✓' : i + 1}
+                  </span>
+                  <span className="hidden sm:inline">{label}</span>
+                </button>
+                {i < STEPS.length - 1 && (
+                  <div className={`w-12 h-px mx-3 transition-colors duration-300 ${i < step ? 'bg-earth-light' : 'bg-white/10'}`} />
+                )}
+              </div>
+            ))}
+          </div>
+
+          {/* Step 0 — Tour Details */}
+          {step === 0 && (
+            <div className="space-y-6">
+              <div>
+                <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                  Select Tour *
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {TOURS.map(tour => (
+                    <button
+                      key={tour.id}
+                      onClick={() => update('tourId', tour.id)}
+                      className={`text-left p-4 rounded-xl border transition-all duration-200 ${
+                        form.tourId === tour.id
+                          ? 'border-earth-light bg-earth-light/10'
+                          : 'border-white/10 bg-card hover:border-white/25'
+                      }`}
+                    >
+                      <p className={`font-sans font-medium text-sm mb-1 ${form.tourId === tour.id ? 'text-sand' : 'text-sand/80'}`}>
+                        {tour.name}
+                      </p>
+                      <p className="font-sans text-xs text-sand/40">
+                        {tour.duration} {tour.price > 0 ? `· from $${tour.price.toLocaleString()}/person` : '· price on request'}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                    Preferred Start Date *
+                  </label>
+                  <input
+                    type="date"
+                    value={form.startDate}
+                    onChange={e => update('startDate', e.target.value)}
+                    min={new Date().toISOString().split('T')[0]}
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                    Group Size *
+                  </label>
+                  <select
+                    value={form.groupSize}
+                    onChange={e => update('groupSize', e.target.value)}
+                    className="w-full bg-earth-forest border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light transition-all"
+                  >
+                    {[1,2,3,4,5,6,7,8,9,10].map(n => (
+                      <option key={n} value={n}>{n} {n === 1 ? 'person' : 'people'}</option>
+                    ))}
+                    <option value="11">11+ people (contact us)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                  Special Requirements or Questions
+                </label>
+                <textarea
+                  value={form.requirements}
+                  onChange={e => update('requirements', e.target.value)}
+                  placeholder="Dietary needs, accessibility requirements, specific interests..."
+                  rows={4}
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all resize-none placeholder:text-sand/25"
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Step 1 — Personal Info */}
+          {step === 1 && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                    First Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={form.firstName}
+                    onChange={e => update('firstName', e.target.value)}
+                    placeholder="Jane"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all placeholder:text-sand/25"
+                  />
+                </div>
+                <div>
+                  <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                    Last Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={form.lastName}
+                    onChange={e => update('lastName', e.target.value)}
+                    placeholder="Wanjiku"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all placeholder:text-sand/25"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={e => update('email', e.target.value)}
+                    placeholder="jane@email.com"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all placeholder:text-sand/25"
+                  />
+                </div>
+                <div>
+                  <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                    Phone / WhatsApp *
+                  </label>
+                  <input
+                    type="tel"
+                    value={form.phone}
+                    onChange={e => update('phone', e.target.value)}
+                    placeholder="+254 700 000 000"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all placeholder:text-sand/25"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                  Nationality
+                </label>
+                <input
+                  type="text"
+                  value={form.nationality}
+                  onChange={e => update('nationality', e.target.value)}
+                  placeholder="e.g. Kenyan, British, American..."
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all placeholder:text-sand/25"
+                />
+              </div>
+
+              <div className="border-t border-white/10 pt-6">
+                <p className="text-sand/60 font-sans text-xs uppercase tracking-wider mb-4">
+                  Emergency Contact
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={form.emergencyName}
+                      onChange={e => update('emergencyName', e.target.value)}
+                      placeholder="Contact name"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all placeholder:text-sand/25"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-2">
+                      Phone Number
+                    </label>
+                    <input
+                      type="tel"
+                      value={form.emergencyPhone}
+                      onChange={e => update('emergencyPhone', e.target.value)}
+                      placeholder="+254 700 000 000"
+                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sand font-sans text-sm outline-none focus:border-earth-light focus:ring-1 focus:ring-earth-light/20 transition-all placeholder:text-sand/25"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Step 2 — Review & Confirm */}
+          {step === 2 && (
+            <div className="space-y-6">
+              {/* Booking summary */}
+              <div className="bg-card border-subtle rounded-2xl overflow-hidden">
+                <div className="px-6 py-4 border-b border-white/10">
+                  <p className="text-sand/50 text-xs uppercase tracking-wider font-sans">Booking Summary</p>
+                </div>
+                <div className="p-6 space-y-4">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <p className="text-sand font-sans font-medium text-sm">{selectedTour?.name}</p>
+                      <p className="text-sand/50 text-xs mt-1">{selectedTour?.duration} · {form.groupSize} {parseInt(form.groupSize) === 1 ? 'person' : 'people'}</p>
+                    </div>
+                    <p className="text-earth-light font-sans font-medium">${selectedTour ? (selectedTour.price * groupCount).toLocaleString() : '—'}</p>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-sand/60 font-sans">Start date</span>
+                    <span className="text-sand font-sans">{form.startDate || '—'}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-sand/60 font-sans">Traveller</span>
+                    <span className="text-sand font-sans">{form.firstName} {form.lastName}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-sand/60 font-sans">Contact</span>
+                    <span className="text-sand font-sans">{form.email}</span>
+                  </div>
+                  {form.requirements && (
+                    <div className="pt-3 border-t border-white/10">
+                      <p className="text-sand/50 text-xs uppercase tracking-wider font-sans mb-1">Special requirements</p>
+                      <p className="text-sand/70 text-sm font-sans">{form.requirements}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Payment type */}
+              {total > 0 && (
+                <div>
+                  <label className="block text-earth-light text-xs uppercase tracking-wider font-sans mb-3">
+                    Payment Option
+                  </label>
+                  <div className="grid grid-cols-2 gap-3">
+                    <button
+                      onClick={() => update('paymentType', 'deposit')}
+                      className={`p-4 rounded-xl border text-left transition-all duration-200 ${
+                        form.paymentType === 'deposit'
+                          ? 'border-earth-light bg-earth-light/10'
+                          : 'border-white/10 bg-card hover:border-white/25'
+                      }`}
+                    >
+                      <p className="text-sand font-sans font-medium text-sm mb-1">Pay Deposit</p>
+                      <p className="text-earth-light font-sans text-lg font-medium">${deposit.toLocaleString()}</p>
+                      <p className="text-sand/40 font-sans text-xs">30% now · balance before tour</p>
+                    </button>
+                    <button
+                      onClick={() => update('paymentType', 'full')}
+                      className={`p-4 rounded-xl border text-left transition-all duration-200 ${
+                        form.paymentType === 'full'
+                          ? 'border-earth-light bg-earth-light/10'
+                          : 'border-white/10 bg-card hover:border-white/25'
+                      }`}
+                    >
+                      <p className="text-sand font-sans font-medium text-sm mb-1">Pay in Full</p>
+                      <p className="text-earth-light font-sans text-lg font-medium">${total.toLocaleString()}</p>
+                      <p className="text-sand/40 font-sans text-xs">Full amount · 5% discount</p>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Terms */}
+              <label className="flex items-start gap-3 cursor-pointer group">
+                <div
+                  onClick={() => update('agreed', !form.agreed)}
+                  className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center border flex-shrink-0 transition-all duration-200 ${
+                    form.agreed ? 'bg-earth-light border-earth-light' : 'border-white/25 bg-white/5'
+                  }`}
+                >
+                  {form.agreed && <span className="text-earth-deep text-xs font-bold">✓</span>}
+                </div>
+                <p className="text-sand/60 font-sans text-sm leading-relaxed">
+                  I agree to Wereji Adventures&apos;{' '}
+                  <span className="text-earth-light underline underline-offset-2">terms and conditions</span>{' '}
+                  and{' '}
+                  <span className="text-earth-light underline underline-offset-2">cancellation policy</span>.
+                  I understand that my booking is subject to availability confirmation.
+                </p>
+              </label>
+            </div>
+          )}
+
+          {/* Navigation buttons */}
+          <div className="flex items-center justify-between mt-10 pt-6 border-t border-white/10">
+            {step > 0 ? (
+              <button
+                onClick={prevStep}
+                className="text-sand/60 hover:text-sand font-sans text-sm transition-colors duration-200 flex items-center gap-2"
+              >
+                ← Back
+              </button>
+            ) : (
+              <Link href="/" className="text-sand/60 hover:text-sand font-sans text-sm transition-colors duration-200">
+                ← Back to home
+              </Link>
+            )}
+            <button
+              onClick={nextStep}
+              disabled={!canProceed()}
+              className={`font-sans font-medium text-sm px-8 py-3 rounded-full transition-all duration-200 ${
+                canProceed()
+                  ? 'bg-clay hover:bg-clay-dark text-sand cursor-pointer'
+                  : 'bg-white/10 text-sand/30 cursor-not-allowed'
+              }`}
+            >
+              {step === 2 ? 'Confirm Booking' : 'Continue →'}
+            </button>
+          </div>
+        </div>
+
+        {/* Right — sidebar */}
+        <div className="space-y-5">
+
+          {/* Selected tour summary (sticky) */}
+          {selectedTour && (
+            <div className="bg-card-green border-subtle-green rounded-2xl p-5">
+              <p className="text-earth-light text-xs uppercase tracking-wider font-sans mb-3">Selected Tour</p>
+              <p className="font-display text-lg text-sand mb-1">{selectedTour.name}</p>
+              <p className="text-sand/50 font-sans text-xs mb-4">{selectedTour.duration}</p>
+              {selectedTour.price > 0 && (
+                <div className="border-t border-white/10 pt-4 space-y-2">
+                  <div className="flex justify-between text-sm font-sans">
+                    <span className="text-sand/60">${selectedTour.price.toLocaleString()} × {form.groupSize}</span>
+                    <span className="text-sand">${total.toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between font-sans">
+                    <span className="text-sand/60 text-sm">Total</span>
+                    <span className="text-earth-light font-medium text-base">${total.toLocaleString()}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Trust badges */}
+          <div className="bg-card border-subtle rounded-2xl p-5">
+            <p className="text-sand/50 text-xs uppercase tracking-wider font-sans mb-4">Why book with us</p>
+            <div className="space-y-4">
+              {TRUST_BADGES.map((badge, i) => (
+                <div key={i} className="flex items-start gap-3">
+                  <span className="text-xl flex-shrink-0 mt-0.5">{badge.icon}</span>
+                  <div>
+                    <p className="text-sand font-sans font-medium text-sm">{badge.label}</p>
+                    <p className="text-sand/40 font-sans text-xs">{badge.sub}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* WhatsApp */}
+          <a
+            href="https://wa.me/254700000000"
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-3 bg-[#25D366]/10 border border-[#25D366]/25 rounded-2xl p-4 hover:bg-[#25D366]/15 transition-colors duration-200"
+          >
+            <span className="text-2xl">💬</span>
+            <div>
+              <p className="text-sand font-sans font-medium text-sm">Chat on WhatsApp</p>
+              <p className="text-sand/50 font-sans text-xs">Quick answers from our team</p>
+            </div>
+          </a>
+        </div>
+
+      </div>
+    </div>
+  )
+}

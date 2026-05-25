@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.75rem;
+
+    /* Wereji brand colors as CSS variables */
+    --color-earth-deep:   #1A2410;
+    --color-earth-forest: #2C4A1E;
+    --color-earth-mid:    #4A7A30;
+    --color-earth-light:  #8FB96A;
+    --color-clay:         #C4762A;
+    --color-clay-dark:    #A85F1C;
+    --color-sand:         #F5E9D0;
+    --color-mist:         #E8F4F0;
+    --color-sky-deep:     #1B4F72;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-earth-deep);
+    color: var(--color-sand);
+    font-family: var(--font-dm-sans), system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-playfair), Georgia, serif;
+  }
+}
+
+@layer utilities {
+  /* Wereji-specific utility classes */
+  .font-display {
+    font-family: var(--font-playfair), Georgia, serif;
+  }
+
+  .text-gradient-earth {
+    background: linear-gradient(135deg, #8FB96A, #C4762A);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .border-subtle {
+    border: 0.5px solid rgba(255, 255, 255, 0.10);
+  }
+
+  .border-subtle-green {
+    border: 0.5px solid rgba(143, 185, 106, 0.25);
+  }
+
+  .bg-card {
+    background-color: rgba(255, 255, 255, 0.04);
+  }
+
+  .bg-card-green {
+    background-color: rgba(143, 185, 106, 0.08);
+  }
+
+  .bg-search {
+    background-color: rgba(255, 255, 255, 0.06);
+  }
+}
